@@ -1,8 +1,7 @@
 # MINCHIATA
 
 **M**odules, **I**nterfaces, **N**aming, **C**lean code, **H**ardening, **I**ntegrity, **A**rchitecture, **T**esting, **A**udit.
-
-Prima si chiamava `clean-architecture-guard`. In siciliano "minchiata" vuol dire stupidaggine: è proprio quello che il plugin non lascia passare.
+Il plugin che non lascia passare minchiate.
 
 Plugin per Claude Code che tiene sempre attive Clean Architecture, clean code e backend design:
 - le nuove feature nascono già a livelli (domain, application, infrastructure, presentation), anche nel frontend: file del framework sottili, una sezione per file, logica e testi fuori dai componenti, colori solo dai token del tema, nessuna azione che fallisce in silenzio;
