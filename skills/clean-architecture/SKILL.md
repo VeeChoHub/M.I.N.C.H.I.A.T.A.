@@ -88,6 +88,12 @@ Controllo finale (prima di dire che il task è finito):
 - Esegui lint, controllo dei tipi e test, se il progetto li ha.
 - Nella risposta finale scrivi una riga "Controllo finale:" con cosa hai corretto, oppure che non c'era nulla da correggere.
 
+Proposta di QA test (alla fine del lavoro):
+- Quando chiudi un task in cui hai modificato codice in un repository git e c'è un diff rispetto a `main`, modifiche non committate comprese, l'ultima riga della risposta è la proposta: "Vuoi un QA test del branch rispetto a main (test di codice e prova nel browser)?".
+- Non caricare `clean-architecture-guard:qa-test` prima della risposta dell'utente. Se accetta (sì, ok, vai, oppure sceglie quell'opzione), caricala con lo strumento Skill e seguila.
+- Se nella stessa risposta servono altre conferme (violazioni da correggere, righe per il CLAUDE.md del progetto), uniscile in una sola domanda a scelta numerata: prima la sicurezza, il QA test per ultimo.
+- Non proporlo a metà di un lavoro in più passi, quando hai modificato solo documentazione, né dopo un QA test o le sue correzioni. Se l'utente l'ha già rifiutato o ignorato, riproponilo solo dopo nuove modifiche al codice.
+
 Comportamento:
 - Codice che scrivi tu: rispetta i principi fin da subito.
 - Se la modifica tocca un'area sensibile per la sicurezza (vedi la sezione Sicurezza della skill backend-design), carica prima la skill `clean-architecture-guard:security-basics`.

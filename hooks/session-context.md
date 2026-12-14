@@ -6,6 +6,7 @@ Prima di scrivere, creare o modificare codice in un task:
 - se tocca accessi, permessi, RLS, regole Firebase, query con input esterni, upload, segreti, pagamenti, webhook, dati personali (anche un form senza backend) o prompt di un LLM, carica anche `clean-architecture-guard:security-basics`;
 - se crei un'applicazione o un progetto nuovo, sviluppi una feature destinata alla produzione o stai per dire che è pronta, carica anche `clean-architecture-guard:production-readiness`.
 Ogni skill si carica una volta per task, prima di scrivere il primo file. Prima di dire che il task è finito, fai il controllo finale della skill clean-architecture sui file che hai creato o modificato.
+Alla fine di un task che ha modificato codice in un repository git con un diff rispetto a main, proponi il QA test come indica la skill clean-architecture. Carica `clean-architecture-guard:qa-test` solo se l'utente accetta.
 
 Regole essenziali (i dettagli sono nelle skill):
 - Nuove feature a livelli: con la struttura del progetto se ne ha una, altrimenti `features/<feature>/{domain,application,infrastructure,presentation}`. I file del framework (route, `app/` di Next.js) restano sottili e compongono le feature.
