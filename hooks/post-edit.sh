@@ -11,7 +11,7 @@ code=0
 case "$f" in
   *.ts|*.tsx|*.js|*.jsx|*.mjs|*.cjs|*.py|*.go|*.java|*.kt|*.kts|*.swift|*.dart|*.rb|*.php|*.cs|*.rs|*.scala|*.vue|*.svelte|*.sql|*.prisma|*.graphql|*.gql)
     code=1
-    msg="Hai appena modificato $f. Se in questo task non hai ancora caricato la skill clean-architecture-guard:clean-architecture (e, per codice lato server, clean-architecture-guard:backend-design), caricala ora con lo strumento Skill e ricontrolla il file con le sue regole, struttura a livelli compresa. Se in questo file ci sono nomi non in inglese, traducili ora come indica la skill clean-architecture, con il nome originale in un commento accanto alla dichiarazione. Poi verifica il codice che hai scritto e quello che hai letto per questo task rispetto alle regole delle skill clean-architecture e backend-design. Altre violazioni nel codice esistente: non correggerle da solo, elencale a fine risposta e chiedi se sistemarle."
+    msg="Hai appena modificato $f. Se in questo task non hai ancora caricato la skill minchiata:clean-architecture (e, per codice lato server, minchiata:backend-design), caricala ora con lo strumento Skill e ricontrolla il file con le sue regole, struttura a livelli compresa. Se in questo file ci sono nomi non in inglese, traducili ora come indica la skill clean-architecture, con il nome originale in un commento accanto alla dichiarazione. Poi verifica il codice che hai scritto e quello che hai letto per questo task rispetto alle regole delle skill clean-architecture e backend-design. Altre violazioni nel codice esistente: non correggerle da solo, elencale a fine risposta e chiedi se sistemarle."
     ;;
 esac
 # ponytail: euristica su nomi e contenuto; un falso positivo costa solo un promemoria.
@@ -19,7 +19,7 @@ sensitive_path='auth|login|logout|signin|signup|session|token|jwt|oauth|passw|pe
 sensitive_content='create policy|row level security|security definer|service_role|grant |revoke |request\.auth|allow (read|write)|jwt|bcrypt|argon2|password|api[_-]?key|secret|innerhtml|dangerouslysetinnerhtml|v-html|eval\(|child_process|subprocess|shell=true|queryrawunsafe|executerawunsafe|\.raw\(|system prompt|role: *.system'
 if printf '%s' "$rel" | tr '[:upper:]' '[:lower:]' | grep -qE "$sensitive_path" \
    || { [ "$code" = 1 ] && [ -f "$f" ] && grep -qiIE "$sensitive_content" "$f"; }; then
-  msg="${msg:+$msg }Questo file tocca un'area sensibile per la sicurezza (accessi, permessi, query, segreti, input esterni o prompt). Se in questo task non hai ancora caricato la skill clean-architecture-guard:security-basics, caricala ora con lo strumento Skill e ricontrolla la modifica con le sue regole."
+  msg="${msg:+$msg }Questo file tocca un'area sensibile per la sicurezza (accessi, permessi, query, segreti, input esterni o prompt). Se in questo task non hai ancora caricato la skill minchiata:security-basics, caricala ora con lo strumento Skill e ricontrolla la modifica con le sue regole."
 fi
 [ -n "$msg" ] || exit 0
 jq -n --arg m "$msg" '{hookSpecificOutput:{hookEventName:"PostToolUse",additionalContext:$m}}'

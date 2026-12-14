@@ -1,4 +1,8 @@
-# clean-architecture-guard
+# MINCHIATA
+
+**M**odules, **I**nterfaces, **N**aming, **C**lean code, **H**ardening, **I**ntegrity, **A**rchitecture, **T**esting, **A**udit.
+
+Prima si chiamava `clean-architecture-guard`. In siciliano "minchiata" vuol dire stupidaggine: è proprio quello che il plugin non lascia passare.
 
 Plugin per Claude Code che tiene sempre attive Clean Architecture, clean code e backend design:
 - le nuove feature nascono già a livelli (domain, application, infrastructure, presentation), anche nel frontend: file del framework sottili, una sezione per file, logica e testi fuori dai componenti, colori solo dai token del tema, nessuna azione che fallisce in silenzio;
@@ -28,8 +32,8 @@ Un hook `SessionStart` carica in ogni sessione un nucleo breve di regole (`hooks
 ## Installazione
 
 ```
-/plugin marketplace add VeeChoHub/clean-architecture-guard
-/plugin install clean-architecture-guard@clean-architecture-guard
+/plugin marketplace add VeeChoHub/minchiata
+/plugin install minchiata@minchiata
 ```
 
 ## Aggiornamento
@@ -37,8 +41,8 @@ Un hook `SessionStart` carica in ogni sessione un nucleo breve di regole (`hooks
 Da terminale, prima scarica la versione nuova del marketplace, poi aggiorna il plugin:
 
 ```bash
-claude plugin marketplace update clean-architecture-guard
-claude plugin update clean-architecture-guard@clean-architecture-guard
+claude plugin marketplace update minchiata
+claude plugin update minchiata@minchiata
 ```
 
 Le regole nuove valgono dalla sessione successiva: chiudi e riapri Claude Code, oppure avvia una nuova sessione.

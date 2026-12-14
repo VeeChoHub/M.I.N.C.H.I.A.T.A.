@@ -30,7 +30,7 @@ Regole:
 | solo documentazione | nessuna: niente da collaudare, dillo e fermati |
 
 - Mappa i file cambiati alle superfici dove l'utente li incontra: pagine e URL, endpoint, comandi. Una modifica interna si prova dalla superficie che la chiama.
-- Se il diff tocca accessi, permessi, query con input esterni, upload, segreti, pagamenti o dati personali, carica `clean-architecture-guard:security-basics` e aggiungi i suoi casi al piano.
+- Se il diff tocca accessi, permessi, query con input esterni, upload, segreti, pagamenti o dati personali, carica `minchiata:security-basics` e aggiungi i suoi casi al piano.
 
 2. Il comportamento atteso
 Cerca i criteri in quest'ordine e fermati alla prima fonte che li dà:
@@ -56,7 +56,7 @@ Diff grande (più di circa 40 file di codice): ordina per rischio, prima dati, s
 - Marcatore della corsa per i dati che crei: `qa-<data-ora>`.
 
 5. L'esecuzione
-- Carica con lo strumento Skill solo le skill scelte al passo 1, in quest'ordine: `clean-architecture-guard:qa-code-tests`, `clean-architecture-guard:qa-functional`, `clean-architecture-guard:qa-visual`, `clean-architecture-guard:qa-accessibility`. Passa a ciascuna i casi assegnati, i criteri con la fonte e l'ambiente già pronto, così non rifà i passi 1-4.
+- Carica con lo strumento Skill solo le skill scelte al passo 1, in quest'ordine: `minchiata:qa-code-tests`, `minchiata:qa-functional`, `minchiata:qa-visual`, `minchiata:qa-accessibility`. Passa a ciascuna i casi assegnati, i criteri con la fonte e l'ambiente già pronto, così non rifà i passi 1-4.
 - I test di codice non usano il browser: se puoi, affidali a un subagente che lavora mentre tu fai le prove nel browser.
 - Se una skill trova un bug che blocca le altre (la pagina non si carica), segna come `BLOCCATO` i casi che dipendono da lì e vai avanti con il resto.
 
@@ -86,7 +86,7 @@ Casi: <N passati, N falliti, N bloccati, N non verificati>
 - Ultima riga: se ci sono bug, una sola domanda a scelta numerata su quali correggere (tutti; solo bloccanti e alti; nessuno). Senza bug, nessuna domanda.
 
 7. Dopo il sì
-- Correggi seguendo le skill di clean-architecture-guard; caricale se in questo task non l'hai ancora fatto.
+- Correggi seguendo le skill di minchiata; caricale se in questo task non l'hai ancora fatto.
 - Per ogni bug: se non c'è già un test che lo riproduce, scrivilo prima e controlla che fallisca; poi la correzione più piccola che lo risolve; poi riesegui il test e il caso nel browser.
 - Al massimo due tentativi per bug: se non basta, fermati e descrivi cosa hai provato.
 - Se la correzione richiede di cambiare schema dei dati, architettura o design, non farla: chiedi.
