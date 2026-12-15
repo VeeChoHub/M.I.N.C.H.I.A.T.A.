@@ -1,12 +1,12 @@
 ---
 name: scatto
-description: SCATTO (Simulator Capture of All Touched Targets & Outcomes) fotografa ogni schermata e funzionalità toccata da una versione o da un diff, per una revisione grafica molto rapida. Su un'app mobile usa il simulatore iOS (iPhone e iPad, chiaro e scuro), su un progetto solo web il browser a larghezza desktop, laptop, tablet e mobile. Raccoglie gli scatti in un artefatto da scorrere in un colpo d'occhio. Prima chiede sempre conferma dell'elenco, delle varianti e del confronto con la versione precedente, poi fa le foto in una sessione separata su un modello economico, a blocchi, e alla fine dice quanto limite settimanale ha usato. Caricala quando l'utente la chiede (/scatto 1.1.7, fai gli scatti della 1.1.7, screenshot delle schermate cambiate nella versione). Non caricarla di tua iniziativa.
+description: SCATTO (Simulator Capture of All Touched Targets & Outcomes) fotografa ogni schermata e funzionalità toccata dal lavoro, per una revisione grafica molto rapida. Senza argomento fotografa il lavoro fatto nella sessione corrente o, se non ce n'è, il diff del branch con main; con un argomento, un branch, un intervallo o una versione. Su un'app mobile usa il simulatore iOS (iPhone e iPad, chiaro e scuro), su un progetto solo web il browser a larghezza desktop, laptop, tablet e mobile. Raccoglie gli scatti in un artefatto da scorrere in un colpo d'occhio. Prima chiede sempre conferma dell'elenco, delle varianti e del confronto con la versione precedente, poi fa le foto in una sessione separata su un modello economico, a blocchi, e alla fine dice quanto limite settimanale ha usato. Caricala quando l'utente la chiede (/scatto, fai gli scatti di quello che hai fatto, fotografa le schermate cambiate rispetto a main, /scatto 1.1.7). Non caricarla di tua iniziativa.
 ---
 
 # SCATTO
 **S**imulator **C**apture of **A**ll **T**ouched **T**argets & **O**utcomes.
 
-Obiettivo: un foglio di provini con tutte le schermate che una versione ha toccato, per guardarle in pochi minuti e trovare a occhio quello che stona (allineamenti, testi tagliati, colori, tema scuro, iPad). Non è un collaudo: SCATTO non giudica il funzionamento e non corregge niente, fotografa fedelmente. Per il collaudo c'è `minchiate:qa-test`.
+Obiettivo: un foglio di provini con tutte le schermate che il lavoro ha toccato (quello di questa sessione, il diff con main o una versione), per guardarle in pochi minuti e trovare a occhio quello che stona (allineamenti, testi tagliati, colori, tema scuro, iPad). Non è un collaudo: SCATTO non giudica il funzionamento e non corregge niente, fotografa fedelmente. Per il collaudo c'è `minchiate:qa-test`.
 
 La skill ha due parti: la parte A si fa nella sessione dove l'utente l'ha chiesta (preparare e chiedere), la parte B nella sessione separata che fa le foto.
 
@@ -25,14 +25,17 @@ Regole per entrambe le parti:
 
 ## Parte A: preparare (nella sessione dell'utente)
 
-1. La versione e il diff
-Ricava l'intervallo di commit dall'argomento, in quest'ordine:
-- un tag (`1.1.7` o `v1.1.7`): dal tag precedente (`git describe --tags --abbrev=0 <tag>^`) al tag;
-- nessun tag, ma un file di versione (`pubspec.yaml`, `package.json`, `MARKETING_VERSION` nel progetto Xcode, `app.json`): dal commit che ha messo la versione precedente a quello che ha messo la 1.1.7 (`git log -S`);
-- un branch (`release/1.1.7`): `git diff main...<branch>`;
-- un intervallo esplicito (`a..b`): quello;
-- nessun argomento: il branch corrente rispetto a `main`, modifiche non committate comprese.
-Se più strade danno risultati diversi o nessuna funziona, chiedi quale intervallo usare. Scrivi l'intervallo scelto.
+1. Cosa fotografare
+Senza argomento, che è l'uso più comune, non chiedere una versione:
+- se in questa sessione hai creato o modificato file dell'app (li vedi nella conversazione, anche se nel frattempo sono stati committati), fotografa il lavoro della sessione: quei file. Si compila la cartella com'è adesso, modifiche non committate comprese. Il "prima" è l'ultimo commit precedente alle modifiche della sessione (`HEAD`, se sono tutte ancora da committare);
+- altrimenti fotografa il diff del branch corrente con `main` (`git diff <base>...HEAD`, con `origin/main` aggiornato se c'è un remote), modifiche non committate comprese. Si compila la cartella com'è adesso; il "prima" è `main`.
+Se ci sono sia il lavoro della sessione sia un diff con main più ampio, parti dal lavoro della sessione e al passo 4 offri anche il diff completo.
+Con un argomento:
+- `main` o `diff`: il diff con main, come sopra;
+- un branch: `git diff main...<branch>`, compilando quel branch;
+- un tag o una versione (`1.1.7` o `v1.1.7`): dal tag precedente (`git describe --tags --abbrev=0 <tag>^`) al tag. Senza tag, dal commit che ha messo la versione precedente nel file di versione (`pubspec.yaml`, `package.json`, `MARKETING_VERSION` di Xcode, `app.json`) a quello che ha messo questa (`git log -S`);
+- un intervallo esplicito (`a..b`): quello.
+Chiedi solo se l'argomento non porta a niente o porta a risultati diversi. Scrivi cosa hai scelto, ad esempio "lavoro di questa sessione: 7 file" o "diff con main: 23 file".
 
 2. La piattaforma
 - App mobile (cartella `ios/`, progetto Xcode, `Podfile`, `app.json` di Expo): simulatore iOS, anche se il progetto ha anche una versione web.
@@ -46,24 +49,26 @@ Dai file cambiati ricava cosa l'utente vede:
 Per ognuna scrivi: nome, file che la giustificano, come arrivarci (link diretto se l'app ne ha, altrimenti i tocchi), stato che serve, e cosa cambia (layout, colori, testi, componenti nuovi), che decide le varianti.
 
 4. Chiedi sempre prima di partire
-Leggi prima il limite settimanale del piano (nell'app desktop di Claude, lo strumento dei limiti di utilizzo, `get_usage`) e annota la percentuale: serve al passo 6. Poi una sola domanda a scelta (`AskUserQuestion`) con tre quesiti, scrivendo nel testo il limite già usato e quando si azzera:
+Leggi prima il limite settimanale del piano (nell'app desktop di Claude, lo strumento dei limiti di utilizzo, `get_usage`) e annota la percentuale: serve al passo 6. Poi una sola domanda a scelta (`AskUserQuestion`) con tre quesiti, quattro se al passo 1 c'è anche un diff con main più ampio, scrivendo nel testo il limite già usato e quando si azzera:
+- cosa fotografare, solo in quel caso: il lavoro di questa sessione (N schermate, consigliato) oppure tutto il diff con main (M schermate);
 - l'elenco delle schermate: parti così, oppure scrivi nella nota cosa togliere o aggiungere;
 - le varianti, con il numero di scatti di ciascuna opzione:
   - mirate (consigliato). Su mobile: iPhone chiaro per tutte; iPhone scuro dove cambiano colori, immagini o componenti; iPad dove cambia il layout o la schermata è nuova. Sul web: mobile 375 e desktop 1440 per tutte; laptop 1280 e tablet 768 dove cambia il layout; scuro dove cambiano colori, se il sito ha il tema scuro;
   - complete: su mobile iPhone e iPad, chiaro e scuro per tutte; sul web le quattro larghezze, chiaro e scuro se c'è;
-- prima e dopo: solo la versione nuova, oppure le stesse schermate della versione precedente affiancate (nomina il riferimento della versione precedente).
+- prima e dopo: solo lo stato nuovo, oppure le stesse schermate com'erano prima, affiancate (nomina il riferimento del prima: l'ultimo commit prima della sessione, `main` o la versione precedente).
 Senza risposta non partire.
 
 5. Avvia la sessione degli scatti
-- Nell'app desktop di Claude, avvia una sessione separata con lo strumento per le sessioni (`start_session`): avviata su richiesta dell'utente, contesto nuovo, senza worktree proprio (i worktree li crea lei), modello Sonnet (l'id più recente, ad esempio `claude-sonnet-5-5`), effort `medium`. Il titolo è `SCATTO <app> <versione>`.
+- Nell'app desktop di Claude, avvia una sessione separata con lo strumento per le sessioni (`start_session`): avviata su richiesta dell'utente, contesto nuovo, senza worktree proprio (i worktree li crea lei), modello Sonnet (l'id più recente, ad esempio `claude-sonnet-5-5`), effort `medium`. Il titolo è `SCATTO <app> · <soggetto>` (ad esempio `SCATTO SimpleBudget · lavoro della sessione`).
 - Senza quello strumento, usa un subagente in background con lo stesso messaggio, modello Sonnet ed effort `medium`. Senza neanche quello, fai tu la parte B.
 - Il messaggio per la sessione contiene tutto, perché non sa niente di questa conversazione:
 
 ```
 Carica la skill minchiate:scatto e segui la sua parte B.
 Progetto: <percorso assoluto>
-Versione: <nome>, intervallo <da>..<a>, riferimento da compilare <ref>
-Prima e dopo: <no | sì, versione precedente <ref>>
+Cosa: <lavoro della sessione | diff con main | branch <nome> | versione <nome>>, <file o intervallo di commit>
+Da compilare: <la cartella com'è adesso, modifiche non committate comprese | <ref>>
+Prima e dopo: <no | sì, prima = <ref>>
 Piattaforma: <iOS | web>
 Account di test: <dove trovarlo, mai il valore>
 Schermate (in quest'ordine), con le varianti scelte:
@@ -80,7 +85,10 @@ Quando hai finito, rispondi con: link dell'artefatto, numero di scatti, schermat
 ## Parte B: fare le foto (nella sessione separata)
 
 1. Il codice
-Crea un worktree del riferimento da compilare in una cartella temporanea; se serve il prima e dopo, un secondo worktree della versione precedente. Se il lockfile è uguale a quello della cartella dell'utente, collega le dipendenze già installate invece di reinstallarle.
+- Da compilare "la cartella com'è adesso" (lavoro della sessione, diff con main): compila direttamente nella cartella dell'utente, senza cambiare branch e senza toccare file che non siano prodotti della compilazione.
+- Da compilare un altro riferimento (un branch, un tag): crea un worktree in una cartella temporanea.
+- Per il prima e dopo: un worktree del riferimento del prima.
+- Nei worktree, se il lockfile è uguale a quello della cartella dell'utente, collega le dipendenze già installate invece di reinstallarle.
 
 2. I dispositivi (mobile)
 - Collega il simulatore con lo strumento del simulatore iOS (`attach`) prima di compilare. Usa un iPhone di dimensione standard e, se qualche schermata ha varianti iPad, un iPad tra quelli disponibili (`xcrun simctl list devices available`); lo stesso modello per tutte le versioni.
@@ -101,19 +109,19 @@ Regole per chi scatta:
 - Salva gli scatti come file, senza aprirli: `xcrun simctl io <udid> screenshot <cartella>/shots/<nn>-<nome>-<iphone|ipad>-<chiaro|scuro>.png`; sul web, con Playwright alle larghezze scelte.
 - Controlla che sia la schermata giusta una volta per schermata, sul primo scatto, aprendo una miniatura da 400 px invece dell'immagine intera: `sips -Z 400 <scatto> --out <miniatura>`. Le altre varianti della stessa schermata non si aprono.
 - Cambia tema con `set_appearance` e scatta di nuovo, senza rinavigare.
-- Per il prima e dopo: stesse schermate, stessi dati, stesso stato sulla versione precedente, con `-prima` nel nome.
+- Per il prima e dopo: stesse schermate, stessi dati, stesso stato sulla compilazione del prima, con `-prima` nel nome.
 - Non raggiunta (dati mancanti, permesso, stato che non si riproduce): annota il motivo e vai avanti.
 
 5. L'artefatto
 - Riduci gli scatti per una pagina veloce: `sips -Z 1600 -s format jpeg -s formatOptions 85`.
 - Costruisci la pagina dai nomi dei file, senza aprire gli scatti:
-  - in alto app, versione, intervallo di commit, data, dispositivi o larghezze;
+  - in alto app, cosa è stato fotografato (lavoro della sessione, diff con main, versione) con file o intervallo di commit, data, dispositivi o larghezze;
   - una sezione per funzionalità, con titolo e file che la toccano;
   - le varianti affiancate sulla stessa riga (iPhone chiaro, iPhone scuro, iPad chiaro, iPad scuro);
   - con il prima e dopo, ogni scatto nuovo accanto al suo "prima";
   - clic su uno scatto per vederlo grande;
   - una sezione "Non raggiunte", sempre presente.
-- Pubblicala con lo strumento degli artefatti, seguendo le sue istruzioni (`guide`), con la pagina e la cartella degli scatti. Titolo: `SCATTO <app> <versione>`. Se lo strumento non c'è, salva la pagina in `scatto/<versione>/index.html` nella cartella del progetto e indicala.
+- Pubblicala con lo strumento degli artefatti, seguendo le sue istruzioni (`guide`), con la pagina e la cartella degli scatti. Titolo: lo stesso della sessione, `SCATTO <app> · <soggetto>`. Se lo strumento non c'è, salva la pagina in `scatto/<data-ora>/index.html` nella cartella del progetto e indicala.
 
 6. Pulizia e risultato
 - Chiudi l'app, ripristina la barra di stato (`xcrun simctl status_bar <udid> clear`) e il tema di partenza, ferma i server avviati, rimuovi i worktree e le miniature.
