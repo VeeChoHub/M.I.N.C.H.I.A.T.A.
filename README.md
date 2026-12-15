@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.svg" alt="Logo MINCHIATA: una grande M viola sfumata davanti a un sole al tramonto a strisce" width="320">
+</p>
+
 # MINCHIATA
 
 **M**odules, **I**nterfaces, **N**aming, **C**lean code, **H**ardening, **I**ntegrity, **A**rchitecture, **T**esting, **A**udit.
