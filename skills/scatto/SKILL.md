@@ -1,6 +1,6 @@
 ---
 name: scatto
-description: SCATTO (Simulator Capture of All Touched Targets & Outcomes) fotografa ogni schermata e funzionalità toccata da una versione o da un diff, per una revisione grafica molto rapida. Su un'app mobile usa il simulatore iOS, su iPhone e iPad, in tema chiaro e scuro; su un progetto solo web usa il browser a larghezza desktop, laptop, tablet e mobile. Raccoglie gli scatti in un artefatto da scorrere in un colpo d'occhio. Prima chiede sempre conferma dell'elenco e se affiancare la versione precedente, poi fa le foto in una sessione separata. Caricala quando l'utente la chiede (/scatto 1.1.7, fai gli scatti della 1.1.7, screenshot delle schermate cambiate nella versione). Non caricarla di tua iniziativa.
+description: SCATTO (Simulator Capture of All Touched Targets & Outcomes) fotografa ogni schermata e funzionalità toccata da una versione o da un diff, per una revisione grafica molto rapida. Su un'app mobile usa il simulatore iOS (iPhone e iPad, chiaro e scuro), su un progetto solo web il browser a larghezza desktop, laptop, tablet e mobile. Raccoglie gli scatti in un artefatto da scorrere in un colpo d'occhio. Prima chiede sempre conferma dell'elenco, delle varianti e del confronto con la versione precedente, poi fa le foto in una sessione separata su un modello economico, a blocchi, e alla fine dice quanto limite settimanale ha usato. Caricala quando l'utente la chiede (/scatto 1.1.7, fai gli scatti della 1.1.7, screenshot delle schermate cambiate nella versione). Non caricarla di tua iniziativa.
 ---
 
 # SCATTO
@@ -9,6 +9,13 @@ description: SCATTO (Simulator Capture of All Touched Targets & Outcomes) fotogr
 Obiettivo: un foglio di provini con tutte le schermate che una versione ha toccato, per guardarle in pochi minuti e trovare a occhio quello che stona (allineamenti, testi tagliati, colori, tema scuro, iPad). Non è un collaudo: SCATTO non giudica il funzionamento e non corregge niente, fotografa fedelmente. Per il collaudo c'è `minchiate:qa-test`.
 
 La skill ha due parti: la parte A si fa nella sessione dove l'utente l'ha chiesta (preparare e chiedere), la parte B nella sessione separata che fa le foto.
+
+## Costo
+Una corsa completa su Opus, in una sola sessione, è costata circa il 5% del limite settimanale di un piano Ultra: 517 richieste e 296 milioni di token, quasi tutti riletti dalla cache. Il costo viene dal contesto che cresce: ogni immagine guardata resta nella sessione e viene riletta a ogni passo successivo. Per questo SCATTO lavora così:
+- la sessione delle foto usa il modello Sonnet con effort medio, perché navigare e fotografare non richiede Opus;
+- le foto si fanno a blocchi di 5-6 schermate, ognuno in un subagente che parte con il contesto vuoto;
+- le immagini si salvano come file senza aprirle, e si guarda solo il minimo indispensabile, in piccolo;
+- le varianti sono mirate: iPad e tema scuro solo dove servono, se l'utente non chiede quelle complete.
 
 Regole per entrambe le parti:
 - Non modificare il codice dell'app e non fare commit.
@@ -36,17 +43,20 @@ Dai file cambiati ricava cosa l'utente vede:
 - pagine e schermate cambiate (in Flutter `*_page.dart` e `*_screen.dart`, in SwiftUI le `View`, in React Native ed Expo le schermate e le route, nel web le pagine e le route);
 - componenti condivisi cambiati: le schermate che li usano, al massimo le 3 più visibili per componente;
 - funzionalità e stati: finestre, pannelli dal basso, menu, messaggi, stati vuoto, errore e caricamento, pulsanti nuovi.
-Per ognuna scrivi: nome, file che la giustificano, come arrivarci (link diretto se l'app ne ha, altrimenti i tocchi), stato che serve (accesso fatto, dati presenti).
+Per ognuna scrivi: nome, file che la giustificano, come arrivarci (link diretto se l'app ne ha, altrimenti i tocchi), stato che serve, e cosa cambia (layout, colori, testi, componenti nuovi), che decide le varianti.
 
 4. Chiedi sempre prima di partire
-Con una sola domanda a scelta (`AskUserQuestion`), due quesiti:
-- l'elenco delle schermate con le varianti e la stima. Varianti: su mobile, iPhone e iPad in chiaro e scuro; sul web, desktop 1440 px, laptop 1280, tablet 768 e mobile 375, in chiaro e scuro se il sito ha il tema scuro. Stima: schermate × varianti = scatti, circa 20-30 secondi a scatto più la compilazione. Opzioni: parti così, oppure scrivi nella nota cosa togliere o aggiungere;
+Leggi prima il limite settimanale del piano (nell'app desktop di Claude, lo strumento dei limiti di utilizzo, `get_usage`) e annota la percentuale: serve al passo 6. Poi una sola domanda a scelta (`AskUserQuestion`) con tre quesiti, scrivendo nel testo il limite già usato e quando si azzera:
+- l'elenco delle schermate: parti così, oppure scrivi nella nota cosa togliere o aggiungere;
+- le varianti, con il numero di scatti di ciascuna opzione:
+  - mirate (consigliato). Su mobile: iPhone chiaro per tutte; iPhone scuro dove cambiano colori, immagini o componenti; iPad dove cambia il layout o la schermata è nuova. Sul web: mobile 375 e desktop 1440 per tutte; laptop 1280 e tablet 768 dove cambia il layout; scuro dove cambiano colori, se il sito ha il tema scuro;
+  - complete: su mobile iPhone e iPad, chiaro e scuro per tutte; sul web le quattro larghezze, chiaro e scuro se c'è;
 - prima e dopo: solo la versione nuova, oppure le stesse schermate della versione precedente affiancate (nomina il riferimento della versione precedente).
 Senza risposta non partire.
 
 5. Avvia la sessione degli scatti
-- Nell'app desktop di Claude, avvia una sessione separata con lo strumento per le sessioni (`start_session`, avviata su richiesta dell'utente, contesto nuovo, senza worktree proprio: i worktree li crea lei). Il titolo è `SCATTO <app> <versione>`.
-- Senza quello strumento, usa un subagente in background con lo stesso messaggio. Senza neanche quello, fai tu la parte B.
+- Nell'app desktop di Claude, avvia una sessione separata con lo strumento per le sessioni (`start_session`): avviata su richiesta dell'utente, contesto nuovo, senza worktree proprio (i worktree li crea lei), modello Sonnet (l'id più recente, ad esempio `claude-sonnet-5-5`), effort `medium`. Il titolo è `SCATTO <app> <versione>`.
+- Senza quello strumento, usa un subagente in background con lo stesso messaggio, modello Sonnet ed effort `medium`. Senza neanche quello, fai tu la parte B.
 - Il messaggio per la sessione contiene tutto, perché non sa niente di questa conversazione:
 
 ```
@@ -54,16 +64,18 @@ Carica la skill minchiate:scatto e segui la sua parte B.
 Progetto: <percorso assoluto>
 Versione: <nome>, intervallo <da>..<a>, riferimento da compilare <ref>
 Prima e dopo: <no | sì, versione precedente <ref>>
-Piattaforma: <iOS su iPhone e iPad | web a 1440, 1280, 768, 375>; temi: <chiaro e scuro | solo chiaro>
+Piattaforma: <iOS | web>
 Account di test: <dove trovarlo, mai il valore>
-Schermate (in quest'ordine):
-1. <nome> | file: <…> | come arrivarci: <…> | stato: <…>
+Schermate (in quest'ordine), con le varianti scelte:
+1. <nome> | file: <…> | come arrivarci: <…> | stato: <…> | varianti: <iphone-chiaro, iphone-scuro, ipad-chiaro, …>
 …
 Quando hai finito, rispondi con: link dell'artefatto, numero di scatti, schermate non raggiunte con il motivo.
 ```
 
 6. Quando la sessione ha finito
-Apri il link e controlla che l'artefatto ci sia e che i conti tornino. Poi dai all'utente il link, il numero di scatti e le schermate non raggiunte.
+- Apri il link e controlla che l'artefatto ci sia e che i conti tornino.
+- Rileggi il limite settimanale e calcola quanto è salito dal passo 4.
+- Dai all'utente il link, il numero di scatti, le schermate non raggiunte e il limite usato: "circa N punti del limite settimanale (da A% a B%)". Se altre sessioni hanno lavorato nello stesso tempo, dillo: il numero comprende anche loro.
 
 ## Parte B: fare le foto (nella sessione separata)
 
@@ -71,32 +83,38 @@ Apri il link e controlla che l'artefatto ci sia e che i conti tornino. Poi dai a
 Crea un worktree del riferimento da compilare in una cartella temporanea; se serve il prima e dopo, un secondo worktree della versione precedente. Se il lockfile è uguale a quello della cartella dell'utente, collega le dipendenze già installate invece di reinstallarle.
 
 2. I dispositivi (mobile)
-- Collega il simulatore con lo strumento del simulatore iOS (`attach`) prima di compilare. Usa un iPhone di dimensione standard e un iPad tra quelli disponibili (`xcrun simctl list devices available`), lo stesso modello per tutte le versioni.
+- Collega il simulatore con lo strumento del simulatore iOS (`attach`) prima di compilare. Usa un iPhone di dimensione standard e, se qualche schermata ha varianti iPad, un iPad tra quelli disponibili (`xcrun simctl list devices available`); lo stesso modello per tutte le versioni.
 - Barra di stato uguale in tutte le foto: `xcrun simctl status_bar <udid> override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4`.
 - Compila per il simulatore con gli strumenti del progetto: Xcode con lo strumento di build del simulatore se c'è, altrimenti `xcodebuild` con destinazione simulatore; Flutter con `flutter build ios --simulator --debug` (l'app è in `build/ios/iphonesimulator/Runner.app`); Expo e React Native con `npx expo run:ios` o `xcodebuild` sulla cartella `ios/`. Poi installa e avvia con `launch`.
 
 3. Il browser (solo web)
-Avvia il server di sviluppo del progetto. Per salvare gli scatti come file usa Playwright se il progetto lo ha già: stessa pagina a 1440, 1280, 768 e 375 px, con `colorScheme: 'dark'` per il tema scuro. Il browser integrato serve a navigare e controllare, ma non salva file. Se Playwright non c'è, chiedi all'utente se installarlo prima di scaricare qualcosa.
+Avvia il server di sviluppo del progetto. Per salvare gli scatti come file usa Playwright se il progetto lo ha già, con `colorScheme: 'dark'` per il tema scuro. Il browser integrato serve a navigare e controllare, ma non salva file. Se Playwright non c'è, chiedi all'utente se installarlo prima di scaricare qualcosa.
 
-4. Le foto, schermata per schermata
-Sul web i passi sono gli stessi, con Playwright alle quattro larghezze al posto di iPhone e iPad.
-- Arriva alla schermata (link diretto con `open_url` se c'è, altrimenti tocchi), aspetta che sia ferma, e controlla con uno screenshot dello strumento che sia quella giusta e completa.
-- Salva il file con `xcrun simctl io <udid> screenshot <cartella>/shots/<nn>-<nome>-<iphone|ipad>-<chiaro|scuro>.png`.
-- Cambia tema con `set_appearance` e scatta di nuovo, senza rinavigare. Poi passa alla schermata successiva. Finito l'iPhone, rifai l'elenco sull'iPad.
+4. Le foto, a blocchi
+- Dividi l'elenco in blocchi di 5-6 schermate. Per ogni blocco avvia un subagente (modello Sonnet, effort `medium`) con: dispositivo e UDID, app già installata e avviata, dove trovare l'account di test, le schermate del blocco con come arrivarci e le varianti, la cartella degli scatti e le regole qui sotto. Il subagente risponde solo con testo: file salvati e schermate non raggiunte con il motivo.
+- Un subagente alla volta per simulatore: due sullo stesso simulatore si pestano i piedi. iPhone e iPad sono simulatori diversi e possono andare in parallelo.
+- Senza subagenti, fai tu i blocchi con le stesse regole.
+
+Regole per chi scatta:
+- Ogni immagine guardata resta nel contesto e si rilegge a ogni passo: guardane il meno possibile.
+- Arriva alle schermate con un link diretto (`open_url`) quando l'app ne ha: non serve guardare niente per navigare. Lo screenshot dello strumento del simulatore serve solo prima di toccare per coordinate.
+- Salva gli scatti come file, senza aprirli: `xcrun simctl io <udid> screenshot <cartella>/shots/<nn>-<nome>-<iphone|ipad>-<chiaro|scuro>.png`; sul web, con Playwright alle larghezze scelte.
+- Controlla che sia la schermata giusta una volta per schermata, sul primo scatto, aprendo una miniatura da 400 px invece dell'immagine intera: `sips -Z 400 <scatto> --out <miniatura>`. Le altre varianti della stessa schermata non si aprono.
+- Cambia tema con `set_appearance` e scatta di nuovo, senza rinavigare.
 - Per il prima e dopo: stesse schermate, stessi dati, stesso stato sulla versione precedente, con `-prima` nel nome.
 - Non raggiunta (dati mancanti, permesso, stato che non si riproduce): annota il motivo e vai avanti.
 
 5. L'artefatto
 - Riduci gli scatti per una pagina veloce: `sips -Z 1600 -s format jpeg -s formatOptions 85`.
-- Costruisci un foglio di provini:
+- Costruisci la pagina dai nomi dei file, senza aprire gli scatti:
   - in alto app, versione, intervallo di commit, data, dispositivi o larghezze;
   - una sezione per funzionalità, con titolo e file che la toccano;
   - le varianti affiancate sulla stessa riga (iPhone chiaro, iPhone scuro, iPad chiaro, iPad scuro);
   - con il prima e dopo, ogni scatto nuovo accanto al suo "prima";
   - clic su uno scatto per vederlo grande;
   - una sezione "Non raggiunte", sempre presente.
-- Pubblicalo con lo strumento degli artefatti, seguendo le sue istruzioni (`guide`), con la pagina e la cartella degli scatti. Titolo: `SCATTO <app> <versione>`. Se lo strumento non c'è, salva la pagina in `scatto/<versione>/index.html` nella cartella del progetto e indicala.
+- Pubblicala con lo strumento degli artefatti, seguendo le sue istruzioni (`guide`), con la pagina e la cartella degli scatti. Titolo: `SCATTO <app> <versione>`. Se lo strumento non c'è, salva la pagina in `scatto/<versione>/index.html` nella cartella del progetto e indicala.
 
 6. Pulizia e risultato
-- Chiudi l'app, ripristina la barra di stato (`xcrun simctl status_bar <udid> clear`) e il tema di partenza, ferma i server avviati, rimuovi i worktree.
+- Chiudi l'app, ripristina la barra di stato (`xcrun simctl status_bar <udid> clear`) e il tema di partenza, ferma i server avviati, rimuovi i worktree e le miniature.
 - Rispondi con il link dell'artefatto, il numero di scatti, le schermate non raggiunte con il motivo.
