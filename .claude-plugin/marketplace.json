@@ -1,11 +1,11 @@
 {
-  "name": "minchiata",
+  "name": "minchiate",
   "owner": {
     "name": "VeeChoHub"
   },
   "plugins": [
     {
-      "name": "minchiata",
+      "name": "minchiate",
       "source": "./",
       "description": "Clean Architecture, clean code, backend design, cybersecurity di base, preparazione alla produzione e QA test del branch (codice, funzionali, grafici, accessibilità)."
     }

@@ -1,10 +1,10 @@
 <p align="center">
-  <img src="assets/logo.svg" alt="Logo MINCHIATA: una grande M viola sfumata davanti a un sole al tramonto a strisce" width="320">
+  <img src="assets/logo.svg" alt="Logo MINCHIATE: una grande M viola sfumata davanti a un sole al tramonto a strisce" width="320">
 </p>
 
-# MINCHIATA
+# MINCHIATE
 
-**M**odules, **I**nterfaces, **N**aming, **C**lean code, **H**ardening, **I**ntegrity, **A**rchitecture, **T**esting, **A**udit.
+**M**odules, **I**nterfaces, **N**aming, **C**lean code, **H**ardening, **I**ntegrity, **A**rchitecture, **T**esting **E**ngine.
 Il plugin che non lascia passare minchiate.
 
 Plugin per Claude Code che tiene sempre attive Clean Architecture, clean code e backend design:
@@ -35,8 +35,8 @@ Un hook `SessionStart` carica in ogni sessione un nucleo breve di regole (`hooks
 ## Installazione
 
 ```
-/plugin marketplace add VeeChoHub/minchiata
-/plugin install minchiata@minchiata
+/plugin marketplace add VeeChoHub/minchiate
+/plugin install minchiate@minchiate
 ```
 
 ## Aggiornamento
@@ -44,8 +44,8 @@ Un hook `SessionStart` carica in ogni sessione un nucleo breve di regole (`hooks
 Da terminale, prima scarica la versione nuova del marketplace, poi aggiorna il plugin:
 
 ```bash
-claude plugin marketplace update minchiata
-claude plugin update minchiata@minchiata
+claude plugin marketplace update minchiate
+claude plugin update minchiate@minchiate
 ```
 
 Le regole nuove valgono dalla sessione successiva: chiudi e riapri Claude Code, oppure avvia una nuova sessione.

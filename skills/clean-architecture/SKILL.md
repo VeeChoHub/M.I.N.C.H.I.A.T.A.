@@ -90,13 +90,13 @@ Controllo finale (prima di dire che il task è finito):
 
 Proposta di QA test (alla fine del lavoro):
 - Quando chiudi un task in cui hai modificato codice in un repository git e c'è un diff rispetto a `main`, modifiche non committate comprese, l'ultima riga della risposta è la proposta: "Vuoi un QA test del branch rispetto a main (test di codice, funzionali, grafici e di accessibilità)?".
-- Non caricare `minchiata:qa-test` prima della risposta dell'utente. Se accetta (sì, ok, vai, oppure sceglie quell'opzione), caricala con lo strumento Skill e seguila: è lei a richiamare le skill QA mirate che servono. Se l'utente chiede solo una parte ("solo il test grafico"), carica direttamente la skill mirata (`qa-code-tests`, `qa-functional`, `qa-visual`, `qa-accessibility`).
+- Non caricare `minchiate:qa-test` prima della risposta dell'utente. Se accetta (sì, ok, vai, oppure sceglie quell'opzione), caricala con lo strumento Skill e seguila: è lei a richiamare le skill QA mirate che servono. Se l'utente chiede solo una parte ("solo il test grafico"), carica direttamente la skill mirata (`qa-code-tests`, `qa-functional`, `qa-visual`, `qa-accessibility`).
 - Se nella stessa risposta servono altre conferme (violazioni da correggere, righe per il CLAUDE.md del progetto), uniscile in una sola domanda a scelta numerata: prima la sicurezza, il QA test per ultimo.
 - Non proporlo a metà di un lavoro in più passi, quando hai modificato solo documentazione, né dopo un QA test o le sue correzioni. Se l'utente l'ha già rifiutato o ignorato, riproponilo solo dopo nuove modifiche al codice.
 
 Comportamento:
 - Codice che scrivi tu: rispetta i principi fin da subito.
-- Se la modifica tocca un'area sensibile per la sicurezza (vedi la sezione Sicurezza della skill backend-design), carica prima la skill `minchiata:security-basics`.
+- Se la modifica tocca un'area sensibile per la sicurezza (vedi la sezione Sicurezza della skill backend-design), carica prima la skill `minchiate:security-basics`.
 - Codice esistente che leggi o modifichi per il task: se viola i principi, NON correggerlo di tua iniziativa e non allargare il diff (eccezione: i nomi non in inglese, vedi sopra). A fine risposta aggiungi una sezione "Clean Architecture" che per ogni violazione indica `file:riga`, principio violato e correzione proposta in una riga, poi chiedi all'utente se vuole che le sistemi.
 - Segnala solo violazioni concrete nel codice che hai letto per questo task, senza fare l'audit di tutto il repository. Al massimo le 5 più importanti; se ce ne sono altre, dillo.
 - Non ripetere nella stessa sessione una segnalazione che l'utente ha già visto e ha scelto di non sistemare.

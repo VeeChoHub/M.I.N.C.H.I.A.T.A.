@@ -40,7 +40,7 @@ Logica:
 - Niente cache, code, microservizi, CQRS o event sourcing senza un motivo concreto nel task.
 
 Sicurezza:
-- Prima di scrivere o modificare codice sensibile carica la skill `minchiata:security-basics` con lo strumento Skill, una volta per task, e applicala. È sensibile ciò che tocca autenticazione, autorizzazione, ruoli e permessi, policy RLS, regole Firebase, query o comandi costruiti con input esterni, upload, segreti, pagamenti, webhook, dati personali (anche un form senza backend), prompt e tool di un LLM. Le regole qui sotto sono il minimo sempre attivo.
+- Prima di scrivere o modificare codice sensibile carica la skill `minchiate:security-basics` con lo strumento Skill, una volta per task, e applicala. È sensibile ciò che tocca autenticazione, autorizzazione, ruoli e permessi, policy RLS, regole Firebase, query o comandi costruiti con input esterni, upload, segreti, pagamenti, webhook, dati personali (anche un form senza backend), prompt e tool di un LLM. Le regole qui sotto sono il minimo sempre attivo.
 - Ogni endpoint richiede autenticazione, salvo quelli dichiarati pubblici.
 - L'autorizzazione controlla il singolo record (questo utente può vedere o modificare questa risorsa?), non solo che l'utente abbia fatto l'accesso.
 - Query parametrizzate o ORM, mai stringhe concatenate.
