@@ -6,5 +6,6 @@
     "PostToolUse": [
       { "matcher": "Edit|Write|MultiEdit", "hooks": [ { "type": "command", "command": "bash \"${CLAUDE_PLUGIN_ROOT}/hooks/post-edit.sh\"", "timeout": 10 } ] }
     ]
-  }
+  },
+  "modules": ["./quota-tracker/register.tsx"]
 }
